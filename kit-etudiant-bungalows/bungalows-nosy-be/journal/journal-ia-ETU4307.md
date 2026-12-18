@@ -29,7 +29,7 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
     -Il utilise des méthode inconnue.Pour corriger celà j'ai ramener ces méthode à des méthode que je maitrise ou qui sont déjà dans le code de départ comme dant src/Dates
     
 2. Une chose comprise grâce à elle :
-3. Une règle (R1 à R15) que vous savez maintenant expliquer sans elle :
+3. Une règle (R1 à R15) que vous savez maintenant expliquer sans elle :Le concept des réservation selon les division de saison.
 
 ## Déclaration
 
