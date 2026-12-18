@@ -19,7 +19,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 |---|---|---|---|---|---|---|
 | 0 |  18/12 11h59 | 1 | Validation | 038c1a3 |  | tsy nampiasa méthode tao @Dates |
 | 1 |18/12 12H08 |1 |Validation final | 256c11c | | |
-| 2 | | | | | | |
+| 2 | 18/12 13h14|1 | Validation avec test| 9fb4dad| | |
 | 3 | | | | | | |
 
 ## Relectures croisées
