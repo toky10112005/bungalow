@@ -47,8 +47,8 @@ final class Validation
         if ($adultes < 1 || $dateArrivee === null || $dateDepart === null || $dateDepart <= $dateArrivee) {
             return false;
         }
-
-        $nuits = (int) $dateArrivee->diff($dateDepart)->format('%a');
+        
+        $nuits =Dates::ecartJours($depart,$arrivee);
         return $nuits <= 30;
     }
 

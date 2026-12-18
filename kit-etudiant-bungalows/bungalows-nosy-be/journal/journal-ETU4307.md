@@ -17,8 +17,8 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 
 | N° | Date et heure | Niveau | Tâche réalisée | Hash du commit | Jeu d'essai vérifié | Remarque |
 |---|---|---|---|---|---|---|
-| 0 |  18/12 11h59 | 1 | Validation |  |  |  |
-| 1 | | | | | | |
+| 0 |  18/12 11h59 | 1 | Validation | 038c1a3 |  | tsy nampiasa méthode tao @Dates |
+| 1 |18/12 12H08 |1 |Validation final | | | |
 | 2 | | | | | | |
 | 3 | | | | | | |
 
