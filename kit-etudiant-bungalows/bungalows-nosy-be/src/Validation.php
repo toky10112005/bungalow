@@ -40,15 +40,15 @@ final class Validation
             && $placesEnfants <= (int) $capacite - $adultes;
     }
 
-    public static function VerifieAdulte(int $adultes,string $depart, string $arrivee):bool{
+    public static function VerifieSejour(int $adultes,string $depart, string $arrivee):bool{
         $dateArrivee = Dates::lire($arrivee);
         $dateDepart = Dates::lire($depart);
 
         if ($adultes < 1 || $dateArrivee === null || $dateDepart === null || $dateDepart <= $dateArrivee) {
             return false;
         }
-        
-        $nuits =Dates::ecartJours($depart,$arrivee);
+
+        $nuits = Dates::ecartJours($arrivee, $depart);
         return $nuits <= 30;
     }
 
@@ -57,6 +57,6 @@ final class Validation
     {
         return self::VerifieDate($arrivee, $depart, $jour)
             && self::VerifieCapacite($db, $idBungalow, $adultes, $enfants)
-            && self::VerifieAdulte($adultes, $depart, $arrivee);
+            && self::VerifieSejour($adultes, $depart, $arrivee);
     }
 }

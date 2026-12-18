@@ -5,6 +5,7 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
+use Bungalows\Validation;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -59,10 +60,24 @@ Flight::route('GET /', fn () => page());
 //   POST /annuler/@id    annule une réservation
 
 Flight::route('POST /devis', function () {
-    // $saisie = demande();
-    // $jour = jourDuFormulaire();
-    // $resultat = Base::calculerDevis($saisie, $jour);
-    // page(compact('saisie', 'resultat'));
+    $saisie = demande();
+    $jour = jourDuFormulaire();
+    
+    $estValide = Validation::estValide(
+        Base::ouvrir(),
+        $saisie['id_bungalow'],
+        $saisie['arrivee'],
+        $saisie['depart'],
+        $jour,
+        $saisie['enfants'],
+        $saisie['adultes']
+    );
+    $message = [
+        'type' => $estValide ? 'ok' : 'erreur',
+        'texte' => $estValide ? 'La demande est valide.' : 'La demande est invalide.',
+    ];
+
+    page(compact('saisie', 'jour', 'message'));
 });
 
 Flight::start();
