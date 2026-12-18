@@ -100,17 +100,23 @@ Flight::route('POST /devis', function (): void {
                 $sousTotal += Sejour::calculeAvecPourcentage($prixBase, $nuit);
             }
 
-            $remise = (new Remise())->getRemise($db, [
+            $reservationDevis = [
                 'arrivee' => $saisie['arrivee'],
                 'depart' => $saisie['depart'],
                 'email' => $saisie['email'],
                 'jour' => $jour,
                 'sous_total' => $sousTotal,
-            ]);
+            ];
+            $serviceRemise = new Remise();
+            $remise = $serviceRemise->getRemise($db, $reservationDevis);
+            $montantRemise = $remise === null
+                ? 0
+                : $serviceRemise->appliquerRemise($db, $reservationDevis);
 
             $texteRemise = $remise === null
-                ? 'Aucune'
-                : ucfirst($remise['type']) . ' (' . $remise['pourcentage'] . ' %)';
+                ? 'Aucune (0 Ar)'
+                : ucfirst($remise['type']) . ' (' . $remise['pourcentage'] . ' %) : '
+                    . number_format($montantRemise, 0, ',', ' ') . ' Ar';
             $resultat = [
                 'lignes' => [
                     ['Nombre de nuits', count($nuits) . ' nuits'],
