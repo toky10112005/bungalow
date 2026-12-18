@@ -22,7 +22,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 2 | 18/12 13h14|1 | Validation avec test| 9fb4dad| 1-7| |
 | 4 | 18/12 14H02|2 | Début V2|7529164 | | |
 | 5 | 18/12 14H10|1 | V1 terminer|8bee33c |1-13 | |
-| 6 |18/12 14H44|2 | Validation V2| 9f8e7d6 |1-13 | |
+| 6 |18/12 14H44 |2 | R5-R7| 6f8125e | | |
 
 ## Relectures croisées
 
