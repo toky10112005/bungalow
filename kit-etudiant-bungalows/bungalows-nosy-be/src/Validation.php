@@ -49,7 +49,8 @@ final class Validation
         }
 
         $nuits = Dates::ecartJours($arrivee, $depart);
-        return $nuits <= 30;
+        $sejourMinimal=Sejour::sejourMinimal($arrivee, $depart);
+        return $nuits <= 30 && $nuits >= $sejourMinimal;
     }
 
     public static function estValide(PDO $db, int $idBungalow, string $arrivee, 

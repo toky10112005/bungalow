@@ -40,8 +40,48 @@ final class Sejour
             throw new InvalidArgumentException('Le montant ne peut pas être négatif.');
         }
 
-        $pourcentage = self::diviserSaison($date);
+        $pourcentageSaison = self::diviserSaison($date);
+        $pourcentageWeekEnd = self::WeekEnd($date);
 
-        return intdiv($montant * $pourcentage + 50, 100);
+        return intdiv($montant * $pourcentageSaison * $pourcentageWeekEnd + 5000, 10000);
+    }
+
+    public static function WeekEnd(string $date): int
+    {
+        return self::estWeekEnd($date) ? 120 : 100;
+    }
+
+    public static function estWeekEnd(string $date): bool
+    {
+        $nuit = Dates::lire($date);
+        if ($nuit === null) {
+            throw new InvalidArgumentException('La date de la nuit est invalide.');
+        }
+
+        return in_array($nuit->format('N'), ['5', '6'], true);
+    }
+
+    public static function sejourMinimal(string $arrivee, string $depart): int
+    {
+        $dateArrivee = Dates::lire($arrivee);
+        $dateDepart = Dates::lire($depart);
+
+        if ($dateArrivee === null || $dateDepart === null || $dateDepart <= $dateArrivee) {
+            throw new InvalidArgumentException('Les dates du séjour sont invalides.');
+        }
+
+        $minimum = 1;
+        foreach (Dates::nuits($arrivee, $depart) as $nuit) {
+            $jourAnnee = substr($nuit, 5);
+            if ($jourAnnee >= '12-24' || $jourAnnee <= '01-01') {
+                return 5;
+            }
+
+            if (self::diviserSaison($nuit) === 150) {
+                $minimum = 3;
+            }
+        }
+
+        return $minimum;
     }
 }
