@@ -20,7 +20,9 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 0 | *(exemple)* 18/12 10h50 | 1 | Contrôle de capacité (R3) | `a1b2c3d` | Vanille 2/5 : refus | Oubli de l'arrondi supérieur, corrigé |
 | 1 | 18/12 13h09 | 1 | Classe Disponibilite.php | `b81e04c` | | |
 | 2 | 18/12 13h51 | 1 | Disponibilite | `d8c3d28` | 27 février → 1er mars 2027 et 2 → 4 mars 2027 Vanille : accepte et refus | |
-| 3 | | | | | | |
+| 3 | 18/12 15h26 | 2 | Sélection des remises de longue durée et de fidélité | `0147c11` | | |
+| 4 | 18/12 15h36 | 2 | Calcul du montant de remise et exclusion fidélité en haute saison | `c7da2af` | | |
+| 5 | 18/12 15h43 | 2 | Fidélité identifiée par courriel et affichage du devis | `bbd6688` | C | |
 
 ## Relectures croisées
 
