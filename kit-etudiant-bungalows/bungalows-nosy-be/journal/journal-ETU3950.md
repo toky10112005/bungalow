@@ -22,7 +22,10 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 2 | 18/12 13h51 | 1 | Disponibilite | `d8c3d28` | 27 février → 1er mars 2027 et 2 → 4 mars 2027 Vanille : accepte et refus | |
 | 3 | 18/12 15h26 | 2 | Sélection des remises de longue durée et de fidélité | `0147c11` | | |
 | 4 | 18/12 15h36 | 2 | Calcul du montant de remise et exclusion fidélité en haute saison | `c7da2af` | | |
-| 5 | 18/12 15h43 | 2 | Fidélité identifiée par courriel et affichage du devis | `bbd6688` | C | |
+| 5 | 18/12 15h43 | 2 | Fidélité identifiée par courriel et affichage du devis | `bbd6688` | | |
+| 6 | 18/12 15h55 | 2 | Affichage du montant de remise dans le devis | `d63f07f` | | |
+| 7 | 18/12 16h04 | 2 | Calcul de la taxe sur les adultes et les sept premières nuits | `7005337` | | |
+| 8 | 18/12 16h10 | 2 | Affichage de la taxe de séjour dans le devis | `0eef2ff` | | |
 
 ## Relectures croisées
 
