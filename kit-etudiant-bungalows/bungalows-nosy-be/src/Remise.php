@@ -31,10 +31,13 @@ final class Remise
     }
 
     /**
-     * applique la remise de fidelite
+     * Retourne le pourcentage de fidélité du client.
+     *
+     * @param array{nom_client: string, jour: string} $reservation
      */
-    public function remiseFidelite($reservation){
-
+    public function remiseFidelite(PDO $pdo, array $reservation): ?int
+    {
+        return $this->estFidele($pdo, $reservation['nom_client'], $reservation['jour']);
     }
 
     /**
