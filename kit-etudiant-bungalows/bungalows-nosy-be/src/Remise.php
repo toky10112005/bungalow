@@ -10,24 +10,59 @@ use Bungalows\Dates;
 final class Remise
 {
     /**
-     * applique la remise correspondante a la reservation et ne fait rien si non remisable
+     * Calcule le montant de la remise en ariary, ou zéro si aucune remise ne s'applique.
+     *
+     * @param array{arrivee: string, depart: string, nom_client: string, jour: string, sous_total: int} $reservation
      */
-    public function appliquerRemise($reservation){
+    public function appliquerRemise(PDO $pdo, array $reservation): int
+    {
+        $remise = $this->getRemise($pdo, $reservation);
 
-    } 
+        if ($remise === null) {
+            return 0;
+        }
 
-/**
- * retourne la remise applicable a la reservation et null au cas ou non-remisable
- */
-    public function getRemise($reservation){
-
+        return intdiv($reservation['sous_total'] * $remise['pourcentage'] + 50, 100);
     }
 
-  /**
-   * applique la remise de longue duree
-   */
-    public function remiseLongueDuree($reservation){
+    /**
+     * Retourne le type et le pourcentage de la remise applicable, ou null.
+     *
+     * @param array{arrivee: string, depart: string, nom_client: string, jour: string, sous_total: int} $reservation
+     * @return array{type: string, pourcentage: int}|null
+     */
+    public function getRemise(PDO $pdo, array $reservation): ?array
+    {
+        $pourcentageLongueDuree = $this->remiseLongueDuree($reservation);
+        $pourcentageFidelite = $this->remiseFidelite($pdo, $reservation);
 
+        if ($pourcentageLongueDuree !== null
+            && ($pourcentageFidelite === null || $pourcentageLongueDuree >= $pourcentageFidelite)
+        ) {
+            return [
+                'type' => 'longue durée',
+                'pourcentage' => $pourcentageLongueDuree,
+            ];
+        }
+
+        if ($pourcentageFidelite !== null) {
+            return [
+                'type' => 'fidélité',
+                'pourcentage' => $pourcentageFidelite,
+            ];
+        }
+
+        return null;
+    }
+
+    /**
+     * Retourne le pourcentage de remise pour la durée du séjour, ou null.
+     *
+     * @param array{arrivee: string, depart: string} $reservation
+     */
+    public function remiseLongueDuree(array $reservation): ?int
+    {
+        return $this->getRemisePourDuree($reservation);
     }
 
     /**
