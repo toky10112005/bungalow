@@ -1,8 +1,8 @@
 # Journal d'usage de l'IA individuel
 
-**Nom et prénom :** NOM Prénom
-**Numéro étudiant :** ETU0000
-**Binôme avec :** NOM Prénom (ETU0000)
+**Nom et prénom :** RAHARISON Ny Avo Andrianina
+**Numéro étudiant :** ETU3950
+**Binôme avec :** RAKOTOMANGA Antenaina (ETU4307)
 
 ## Règle
 
@@ -22,6 +22,9 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 | 1 | 13h30 | Assistant Copilor | Chevauchement avec une fermeture | Modifiee  | modification de la methode `getPeriodesAvantDate` au lieu de `getReservationsChevauchees` | jeu d'essai sur les fermetures  2/2 | `d8c3d28` |
 | 2 | | | | | | | |
 | 3 | | | | | | | |
+| 1 | 13h51 | Copilot | Vérifier les chevauchements de réservations et fermetures depuis `POST /devis` | Modifiée selon la précision de vérifier seulement la disponibilité sur les dates | Requête de disponibilité et intégration à la route du devis | Cas occupé et dates adjacentes vérifiés | `d8c3d28` |
+| 2 | 15h13 | Copilot | Récupérer depuis dev la classe nécessaire à la haute saison | Gardée : intégration de dev, classe `Sejour` utilisée | Intégration de `Sejour.php` avant les changements de remise |  branche propre après intégration | `695df6e` |
+| 4 | 15h43 | Copilot  | Identifier le client fidèle par courriel et afficher le devis avec sa remise | Corrigée : comparaison par courriel normalisé plutôt que par nom | Calcul des lignes du devis et affichage du type, taux et montant de remise | `POST /devis` : fidélité 8 %, remise 28 800 Ar; longue durée 10 %, 88 800 Ar | `bbd6688`, `d63f07f` |
 
 ## Bilan personnel (trois à cinq lignes)
 
