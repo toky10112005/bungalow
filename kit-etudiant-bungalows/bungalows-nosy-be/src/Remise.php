@@ -38,10 +38,33 @@ final class Remise
     }
 
     /**
-     * retourne si client fidele
+     * Retourne le pourcentage de fidélité des séjours terminés à la date donnée.
+     * @param PDO $pdo Connexion à la base de réservations.
      */
-    public function estFidele($nomclient){
+    public function estFidele(PDO $pdo, string $nomclient, string $jour): ?int
+    {
+        $stmt = $pdo->prepare(
+            "SELECT COUNT(*)
+             FROM reservation
+             WHERE statut = 'CONFIRMEE'
+               AND depart <= :jour
+               AND LOWER(TRIM(nom_client)) = LOWER(TRIM(:nom_client))"
+        );
+        $stmt->execute([
+            ':jour' => $jour,
+            ':nom_client' => $nomclient,
+        ]);
+        $sejoursTermines = (int) $stmt->fetchColumn();
 
+        if ($sejoursTermines >= 5) {
+            return 8;
+        }
+
+        if ($sejoursTermines >= 2) {
+            return 5;
+        }
+
+        return null;
     }
 
     /**
