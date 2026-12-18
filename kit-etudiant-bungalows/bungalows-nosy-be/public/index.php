@@ -10,6 +10,7 @@ use Bungalows\Disponibilite;
 use Bungalows\Validation;
 use Bungalows\Sejour;
 use Bungalows\Remise;
+use Bungalows\Taxe;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -112,6 +113,11 @@ Flight::route('POST /devis', function (): void {
             $montantRemise = $remise === null
                 ? 0
                 : $serviceRemise->appliquerRemise($db, $reservationDevis);
+            $taxeSejour = (new Taxe())->calculerTaxe([
+                'arrivee' => $saisie['arrivee'],
+                'depart' => $saisie['depart'],
+                'adultes' => $saisie['adultes'],
+            ]);
 
             $texteRemise = $remise === null
                 ? 'Aucune (0 Ar)'
@@ -122,6 +128,7 @@ Flight::route('POST /devis', function (): void {
                     ['Nombre de nuits', count($nuits) . ' nuits'],
                     ['Sous-total', $sousTotal],
                     ['Remise', $texteRemise],
+                    ['Taxe de séjour (à payer sur place)', $taxeSejour],
                 ],
             ];
             $message = ['type' => 'ok', 'texte' => 'Le bungalow est disponible pour ces dates.'];
