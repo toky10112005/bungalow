@@ -5,7 +5,7 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
-use Bungalows\Validation;
+use Bungalows\Disponibilite;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -55,9 +55,23 @@ Flight::route('GET /', fn () => page());
 
 
 // À AJOUTER PAR VOUS (voir tp-etudiant.md) :
-//   POST /devis          calcule et affiche le devis, ou les refus
-//   POST /reserver       enregistre la réservation
 //   POST /annuler/@id    annule une réservation
+Flight::route('POST /devis', function (): void {
+    $saisie = demande();
+    $db = Base::ouvrir();
+    $chevauchements = (new Disponibilite())->getReservationsChevauchees($db, [
+        'bungalow_id' => $saisie['id_bungalow'],
+        'arrivee' => $saisie['arrivee'],
+        'depart' => $saisie['depart'],
+    ]);
+
+    page([
+        'saisie' => $saisie,
+        'message' => $chevauchements === []
+            ? ['type' => 'ok', 'texte' => 'Le bungalow est disponible pour ces dates.']
+            : ['type' => 'erreur', 'texte' => 'Le bungalow n’est pas disponible pour ces dates.'],
+    ]);
+});
 
 Flight::route('POST /devis', function () {
     $saisie = demande();
