@@ -19,8 +19,13 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 |---|---|---|---|---|---|---|
 | 0 |  18/12 11h59 | 1 | Validation | 038c1a3 |  | tsy nampiasa méthode tao @Dates |
 | 1 |18/12 12H08 |1 |Validation final | 256c11c | | |
-| 2 | 18/12 13h14|1 | Validation avec test| 9fb4dad| | |
-| 3 | | | | | | |
+| 2 | 18/12 13h14|1 | Validation avec test| 9fb4dad| 1-7| |
+| 4 | 18/12 14H02|2 | Début V2|7529164 | | |
+| 5 | 18/12 14H10|1 | V1 terminer|8bee33c |1-13 | |
+| 6 |18/12 14H44 |2 | R5-R7| 6f8125e | | |
+| 7 |18/12 15H43 |3 | méthode du V3 |89b32fb|  Deux clients simultanés ne peuvent pas obtenir le même bungalow.(ty mbola tsy natao)|
+| 8 |18/12 15H50 |3 |méthode du v3(Verificationde transaction)|4134840| |
+| 9 |18/12 16H00 |3 |Attente de test de validation| 43eaf68| |
 
 ## Relectures croisées
 
@@ -36,6 +41,6 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 
 | Niveau | Étiquette Git | Hash |
 |---|---|---|
-| 1 | `niveau-1` | |
-| 2 | `niveau-2` | |
-| 3 | `niveau-3` | |
+| 1 | `niveau-1` | 9fb4dad |
+| 2 | `niveau-2` | 6f8125e |
+| 3 | `niveau-3` | 43eaf68 |

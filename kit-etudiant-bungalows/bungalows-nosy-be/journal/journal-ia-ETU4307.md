@@ -1,8 +1,8 @@
 # Journal d'usage de l'IA individuel
 
-**Nom et prénom :** NOM Prénom
-**Numéro étudiant :** ETU0000
-**Binôme avec :** NOM Prénom (ETU0000)
+**Nom et prénom :** Rakotomanga Toky Antenaina
+**Numéro étudiant :** ETU4307
+**Binôme avec :** RAHARISON Ny Avo Andrianina (ETU3950)
 
 ## Règle
 
@@ -26,8 +26,10 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 ## Bilan personnel (trois à cinq lignes)
 
 1. Un cas où l'IA s'est trompée, et comment vous l'avez repéré :
+    -Il utilise des méthode inconnue.Pour corriger celà j'ai ramener ces méthode à des méthode que je maitrise ou qui sont déjà dans le code de départ comme dant src/Dates
+    
 2. Une chose comprise grâce à elle :
-3. Une règle (R1 à R15) que vous savez maintenant expliquer sans elle :
+3. Une règle (R1 à R15) que vous savez maintenant expliquer sans elle :Le concept des réservation selon les division de saison.
 
 ## Déclaration
 
