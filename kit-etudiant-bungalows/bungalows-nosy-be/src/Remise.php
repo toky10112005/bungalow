@@ -33,7 +33,7 @@ final class Remise
      */
     public function getRemise(PDO $pdo, array $reservation): ?array
     {
-        $pourcentageLongueDuree = $this->remiseLongueDuree($reservation);
+        $pourcentageLongueDuree = $this->getRemisePourDuree($reservation);
         $pourcentageFidelite = $this->remiseFidelite($pdo, $reservation);
 
         if ($pourcentageLongueDuree !== null
@@ -56,22 +56,33 @@ final class Remise
     }
 
     /**
-     * Retourne le pourcentage de remise pour la durée du séjour, ou null.
+     * Retourne le montant de remise longue durée en ariary, ou null si le seuil n'est pas atteint.
      *
-     * @param array{arrivee: string, depart: string} $reservation
+     * @param array{arrivee: string, depart: string, sous_total: int} $reservation
      */
     public function remiseLongueDuree(array $reservation): ?int
     {
-        return $this->getRemisePourDuree($reservation);
+        $pourcentage = $this->getRemisePourDuree($reservation);
+        if ($pourcentage === null) {
+            return null;
+        }
+
+        return intdiv($reservation['sous_total'] * $pourcentage + 50, 100);
     }
 
     /**
-     * Retourne le pourcentage de fidélité du client.
+     * Retourne le pourcentage de fidélité du client, hors haute saison.
      *
-     * @param array{nom_client: string, jour: string} $reservation
+     * @param array{nom_client: string, arrivee: string, depart: string, jour: string} $reservation
      */
     public function remiseFidelite(PDO $pdo, array $reservation): ?int
     {
+        foreach (Dates::nuits($reservation['arrivee'], $reservation['depart']) as $nuit) {
+            if (Sejour::diviserSaison($nuit) === 150) {
+                return null;
+            }
+        }
+
         return $this->estFidele($pdo, $reservation['nom_client'], $reservation['jour']);
     }
 
