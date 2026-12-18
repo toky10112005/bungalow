@@ -6,6 +6,7 @@ namespace Bungalows;
 use InvalidArgumentException;
 use LogicException;
 use PDO;
+use DomainException;
 use Throwable;
 
 final class Penalite
@@ -101,6 +102,7 @@ final class Penalite
         }
 
         $db->exec('BEGIN IMMEDIATE');
+        $transactionOuverte = true;
         try {
             $disponibilite = $db->prepare(
                 "SELECT
@@ -126,6 +128,7 @@ final class Penalite
 
             if ((int) $disponibilite->fetchColumn() > 0) {
                 $db->exec('ROLLBACK');
+                $transactionOuverte = false;
                 return null;
             }
 
@@ -153,10 +156,93 @@ final class Penalite
 
             $idReservation = (int) $db->lastInsertId();
             $db->exec('COMMIT');
+            $transactionOuverte = false;
 
             return $idReservation;
         } catch (Throwable $erreur) {
-            if ($db->inTransaction()) {
+            if ($transactionOuverte) {
+                $db->exec('ROLLBACK');
+            }
+            throw $erreur;
+        }
+    }
+
+    /**
+     * @return array{penalite: int, remboursement: int, reste_du: int}
+     */
+    public static function annuler(PDO $db, int $idReservation, string $dateAnnulation): array
+    {
+        if ($idReservation < 1 || Dates::lire($dateAnnulation) === null) {
+            throw new InvalidArgumentException('Le numéro de réservation ou la date d’annulation est invalide.');
+        }
+        if ($db->getAttribute(PDO::ATTR_DRIVER_NAME) !== 'sqlite') {
+            throw new LogicException('Cette opération transactionnelle nécessite SQLite.');
+        }
+        if ($db->inTransaction()) {
+            throw new LogicException('Aucune transaction ne doit être ouverte avant cet appel.');
+        }
+
+        $db->exec('BEGIN IMMEDIATE');
+        $transactionOuverte = true;
+        try {
+            $requete = $db->prepare(
+                'SELECT arrivee, depart, net, verse, statut FROM reservation WHERE id = :id'
+            );
+            $requete->execute(['id' => $idReservation]);
+            $reservation = $requete->fetch(PDO::FETCH_ASSOC);
+
+            if ($reservation === false) {
+                throw new DomainException('Réservation inconnue.');
+            }
+            if ($reservation['statut'] !== 'CONFIRMEE') {
+                throw new DomainException('Cette réservation est déjà annulée.');
+            }
+
+            $depart = Dates::lire($reservation['depart']);
+            if ($depart === null || Dates::lire($reservation['arrivee']) === null) {
+                throw new DomainException('Les dates enregistrées pour cette réservation sont invalides.');
+            }
+            if (Dates::lire($dateAnnulation) >= $depart) {
+                throw new DomainException('Une réservation ne peut pas être annulée le jour du départ ou après.');
+            }
+
+            $penalite = self::calculerPenalite(
+                (int) $reservation['net'],
+                $dateAnnulation,
+                $reservation['arrivee']
+            );
+            $remboursement = self::calculerRemboursement((int) $reservation['verse'], $penalite);
+            $resteDu = self::calculerResteDu((int) $reservation['verse'], $penalite);
+
+            $miseAJour = $db->prepare(
+                "UPDATE reservation
+                 SET statut = 'ANNULEE',
+                     penalite = :penalite,
+                     remboursement = :remboursement,
+                     annulee_le = :annulee_le
+                 WHERE id = :id AND statut = 'CONFIRMEE'"
+            );
+            $miseAJour->execute([
+                'penalite' => $penalite,
+                'remboursement' => $remboursement,
+                'annulee_le' => $dateAnnulation,
+                'id' => $idReservation,
+            ]);
+
+            if ($miseAJour->rowCount() !== 1) {
+                throw new DomainException('La réservation n’a pas pu être annulée.');
+            }
+
+            $db->exec('COMMIT');
+            $transactionOuverte = false;
+
+            return [
+                'penalite' => $penalite,
+                'remboursement' => $remboursement,
+                'reste_du' => $resteDu,
+            ];
+        } catch (Throwable $erreur) {
+            if ($transactionOuverte) {
                 $db->exec('ROLLBACK');
             }
             throw $erreur;
