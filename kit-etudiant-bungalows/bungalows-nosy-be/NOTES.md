@@ -1,7 +1,7 @@
 # Notes du binôme
 
-**Binôme :** Prénom NOM (A) et Prénom NOM (B)
-**Groupe / classe :**
+**Binôme :** Rakotomanga Toky Antenaina et Prénom NOM (B)
+**Groupe / classe :** 
 
 ## Répartition du travail
 

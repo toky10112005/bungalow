@@ -52,9 +52,17 @@ function jourDuFormulaire(): string
 
 Flight::route('GET /', fn () => page());
 
+
 // À AJOUTER PAR VOUS (voir tp-etudiant.md) :
 //   POST /devis          calcule et affiche le devis, ou les refus
 //   POST /reserver       enregistre la réservation
 //   POST /annuler/@id    annule une réservation
+
+Flight::route('POST /devis', function () {
+    // $saisie = demande();
+    // $jour = jourDuFormulaire();
+    // $resultat = Base::calculerDevis($saisie, $jour);
+    // page(compact('saisie', 'resultat'));
+});
 
 Flight::start();
