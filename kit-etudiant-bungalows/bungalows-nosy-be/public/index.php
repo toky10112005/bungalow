@@ -6,6 +6,7 @@ require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
 use Bungalows\Disponibilite;
+use Bungalows\Validation;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -58,27 +59,11 @@ Flight::route('GET /', fn () => page());
 //   POST /annuler/@id    annule une réservation
 Flight::route('POST /devis', function (): void {
     $saisie = demande();
-    $db = Base::ouvrir();
-    $chevauchements = (new Disponibilite())->getReservationsChevauchees($db, [
-        'bungalow_id' => $saisie['id_bungalow'],
-        'arrivee' => $saisie['arrivee'],
-        'depart' => $saisie['depart'],
-    ]);
-
-    page([
-        'saisie' => $saisie,
-        'message' => $chevauchements === []
-            ? ['type' => 'ok', 'texte' => 'Le bungalow est disponible pour ces dates.']
-            : ['type' => 'erreur', 'texte' => 'Le bungalow n’est pas disponible pour ces dates.'],
-    ]);
-});
-
-Flight::route('POST /devis', function () {
-    $saisie = demande();
     $jour = jourDuFormulaire();
-    
+    $db = Base::ouvrir();
+
     $estValide = Validation::estValide(
-        Base::ouvrir(),
+        $db,
         $saisie['id_bungalow'],
         $saisie['arrivee'],
         $saisie['depart'],
@@ -86,10 +71,19 @@ Flight::route('POST /devis', function () {
         $saisie['enfants'],
         $saisie['adultes']
     );
-    $message = [
-        'type' => $estValide ? 'ok' : 'erreur',
-        'texte' => $estValide ? 'La demande est valide.' : 'La demande est invalide.',
-    ];
+
+    if (!$estValide) {
+        $message = ['type' => 'erreur', 'texte' => 'La demande est invalide.'];
+    } else {
+        $chevauchements = (new Disponibilite())->getReservationsChevauchees($db, [
+            'bungalow_id' => $saisie['id_bungalow'],
+            'arrivee' => $saisie['arrivee'],
+            'depart' => $saisie['depart'],
+        ]);
+        $message = $chevauchements === []
+            ? ['type' => 'ok', 'texte' => 'Le bungalow est disponible pour ces dates.']
+            : ['type' => 'erreur', 'texte' => 'Le bungalow n’est pas disponible pour ces dates.'];
+    }
 
     page(compact('saisie', 'jour', 'message'));
 });
