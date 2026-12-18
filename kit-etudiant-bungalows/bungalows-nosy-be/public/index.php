@@ -7,6 +7,7 @@ require __DIR__ . '/../vendor/autoload.php';
 use Bungalows\Base;
 use Bungalows\Disponibilite;
 use Bungalows\Validation;
+use Bungalows\Sejour;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -72,9 +73,14 @@ Flight::route('POST /devis', function (): void {
         $saisie['adultes']
     );
 
+   
+  
+
     if (!$estValide) {
         $message = ['type' => 'erreur', 'texte' => 'La demande est invalide.'];
     } else {
+        $sejourMinimalAutorise = Sejour::sejourMinimal($saisie['arrivee'], $saisie['depart']);
+        
         $chevauchements = (new Disponibilite())->getReservationsChevauchees($db, [
             'bungalow_id' => $saisie['id_bungalow'],
             'arrivee' => $saisie['arrivee'],
