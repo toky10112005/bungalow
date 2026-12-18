@@ -5,9 +5,11 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
+use Bungalows\Dates;
 use Bungalows\Disponibilite;
 use Bungalows\Validation;
 use Bungalows\Sejour;
+use Bungalows\Remise;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -73,25 +75,54 @@ Flight::route('POST /devis', function (): void {
         $saisie['adultes']
     );
 
-   
-  
+    $resultat = null;
 
     if (!$estValide) {
         $message = ['type' => 'erreur', 'texte' => 'La demande est invalide.'];
     } else {
         $sejourMinimalAutorise = Sejour::sejourMinimal($saisie['arrivee'], $saisie['depart']);
-        
         $chevauchements = (new Disponibilite())->getReservationsChevauchees($db, [
             'bungalow_id' => $saisie['id_bungalow'],
             'arrivee' => $saisie['arrivee'],
             'depart' => $saisie['depart'],
         ]);
-        $message = $chevauchements === []
-            ? ['type' => 'ok', 'texte' => 'Le bungalow est disponible pour ces dates.']
-            : ['type' => 'erreur', 'texte' => 'Le bungalow n’est pas disponible pour ces dates.'];
+
+        if ($chevauchements !== []) {
+            $message = ['type' => 'erreur', 'texte' => 'Le bungalow n’est pas disponible pour ces dates.'];
+        } else {
+            $stmt = $db->prepare('SELECT prix_base FROM bungalow WHERE id = :id');
+            $stmt->execute([':id' => $saisie['id_bungalow']]);
+            $prixBase = (int) $stmt->fetchColumn();
+
+            $nuits = Dates::nuits($saisie['arrivee'], $saisie['depart']);
+            $sousTotal = 0;
+            foreach ($nuits as $nuit) {
+                $sousTotal += Sejour::calculeAvecPourcentage($prixBase, $nuit);
+            }
+
+            $remise = (new Remise())->getRemise($db, [
+                'arrivee' => $saisie['arrivee'],
+                'depart' => $saisie['depart'],
+                'email' => $saisie['email'],
+                'jour' => $jour,
+                'sous_total' => $sousTotal,
+            ]);
+
+            $texteRemise = $remise === null
+                ? 'Aucune'
+                : ucfirst($remise['type']) . ' (' . $remise['pourcentage'] . ' %)';
+            $resultat = [
+                'lignes' => [
+                    ['Nombre de nuits', count($nuits) . ' nuits'],
+                    ['Sous-total', $sousTotal],
+                    ['Remise', $texteRemise],
+                ],
+            ];
+            $message = ['type' => 'ok', 'texte' => 'Le bungalow est disponible pour ces dates.'];
+        }
     }
 
-    page(compact('saisie', 'jour', 'message'));
+    page(compact('saisie', 'jour', 'message', 'resultat'));
 });
 
 Flight::start();

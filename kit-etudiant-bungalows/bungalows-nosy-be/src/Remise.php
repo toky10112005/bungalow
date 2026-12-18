@@ -12,7 +12,7 @@ final class Remise
     /**
      * Calcule le montant de la remise en ariary, ou zéro si aucune remise ne s'applique.
      *
-     * @param array{arrivee: string, depart: string, nom_client: string, jour: string, sous_total: int} $reservation
+     * @param array{arrivee: string, depart: string, email: string, jour: string, sous_total: int} $reservation
      */
     public function appliquerRemise(PDO $pdo, array $reservation): int
     {
@@ -28,7 +28,7 @@ final class Remise
     /**
      * Retourne le type et le pourcentage de la remise applicable, ou null.
      *
-     * @param array{arrivee: string, depart: string, nom_client: string, jour: string, sous_total: int} $reservation
+     * @param array{arrivee: string, depart: string, email: string, jour: string, sous_total: int} $reservation
      * @return array{type: string, pourcentage: int}|null
      */
     public function getRemise(PDO $pdo, array $reservation): ?array
@@ -73,7 +73,7 @@ final class Remise
     /**
      * Retourne le pourcentage de fidélité du client, hors haute saison.
      *
-     * @param array{nom_client: string, arrivee: string, depart: string, jour: string} $reservation
+     * @param array{email: string, arrivee: string, depart: string, jour: string} $reservation
      */
     public function remiseFidelite(PDO $pdo, array $reservation): ?int
     {
@@ -83,25 +83,25 @@ final class Remise
             }
         }
 
-        return $this->estFidele($pdo, $reservation['nom_client'], $reservation['jour']);
+        return $this->estFidele($pdo, $reservation['email'], $reservation['jour']);
     }
 
     /**
      * Retourne le pourcentage de fidélité des séjours terminés à la date donnée.
      * @param PDO $pdo Connexion à la base de réservations.
      */
-    public function estFidele(PDO $pdo, string $nomclient, string $jour): ?int
+    public function estFidele(PDO $pdo, string $email, string $jour): ?int
     {
         $stmt = $pdo->prepare(
             "SELECT COUNT(*)
              FROM reservation
              WHERE statut = 'CONFIRMEE'
                AND depart <= :jour
-               AND LOWER(TRIM(nom_client)) = LOWER(TRIM(:nom_client))"
+               AND LOWER(TRIM(email)) = LOWER(TRIM(:email))"
         );
         $stmt->execute([
             ':jour' => $jour,
-            ':nom_client' => $nomclient,
+            ':email' => $email,
         ]);
         $sejoursTermines = (int) $stmt->fetchColumn();
 
